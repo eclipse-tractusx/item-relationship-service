@@ -63,13 +63,13 @@ class MinioBlobPersistenceCredentialsTest {
     }
 
     @Test
-    void shouldSignWithAwsDefaultCredentialsWhenNoKeyIsConfigured(final WireMockRuntimeInfo wireMock)
+    void shouldSignWithAwsDefaultCredentials(final WireMockRuntimeInfo wireMock)
             throws BlobPersistenceException {
         System.setProperty("aws.accessKeyId", "aws-key");
         System.setProperty("aws.secretAccessKey", "aws-secret");
         System.setProperty("aws.sessionToken", "aws-session-token");
 
-        new MinioBlobPersistence(wireMock.getHttpBaseUrl(), "", "", BUCKET, 1);
+        MinioBlobPersistence.withAwsDefaultCredentials(wireMock.getHttpBaseUrl(), BUCKET, 1);
 
         verify(requestedFor("HEAD", urlPathEqualTo("/" + BUCKET)).withHeader("Authorization",
                 containing("Credential=aws-key/")).withHeader("x-amz-security-token", equalTo("aws-session-token")));

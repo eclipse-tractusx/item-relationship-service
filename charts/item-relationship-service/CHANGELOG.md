@@ -10,7 +10,7 @@ _**For better traceability add the corresponding GitHub issue number in each cha
 
 ### Added
 
-- Allow empty `blobstore.persistence.minio.accessKey` and `secretKey`, so the IRS uses the AWS default credentials provider chain (e.g. EKS Pod Identity); unset values still default to `minio` and `minioPass` ([#1055](https://github.com/eclipse-tractusx/item-relationship-service/pull/1055))
+- Add `blobstore.persistence.storeType: AWS` with `blobstore.persistence.aws.endpoint` to use AWS S3 with the AWS default credentials provider chain (e.g. EKS Pod Identity) ([#1055](https://github.com/eclipse-tractusx/item-relationship-service/pull/1055))
 - Add `auditLog.enabled` to switch on the audit log of the recursive API and the Policy Store ([#1051](https://github.com/eclipse-tractusx/item-relationship-service/pull/1051))
 - Add `recursive.enabled` (default `false`) to enable the recursive IRS module at startup ([#1024](https://github.com/eclipse-tractusx/item-relationship-service/issues/1024))
 

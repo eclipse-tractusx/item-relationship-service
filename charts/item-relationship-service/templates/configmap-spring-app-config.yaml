@@ -70,8 +70,8 @@ data:
         {{- if .Values.blobstore.persistence.minio }}
         minio:
           endpoint: {{ tpl .Values.blobstore.persistence.minio.endpoint . | quote }}
-          accessKey: {{ ternary "minio" .Values.blobstore.persistence.minio.accessKey (kindIs "invalid" .Values.blobstore.persistence.minio.accessKey) | quote }}
-          secretKey: {{ ternary "minioPass" .Values.blobstore.persistence.minio.secretKey (kindIs "invalid" .Values.blobstore.persistence.minio.secretKey) | quote }}
+          accessKey: {{ .Values.blobstore.persistence.minio.accessKey | default "minio" | quote }}
+          secretKey: {{ .Values.blobstore.persistence.minio.secretKey | default "minioPass" | quote }}
         {{- end }}
         {{- if .Values.blobstore.persistence.azure }}
         azure:
@@ -80,6 +80,10 @@ data:
           clientSecret: {{ .Values.blobstore.persistence.azure.clientSecret | quote }}
           tenantId: {{ .Values.blobstore.persistence.azure.tenantId | quote }}
           useConnectionString: false
+        {{- end }}
+        {{- if .Values.blobstore.persistence.aws }}
+        aws:
+          endpoint: {{ tpl .Values.blobstore.persistence.aws.endpoint . | quote }}
         {{- end }}
       jobs:
         containerName: {{ ((.Values.blobstore).jobs).containerName | default "irs-jobs" | quote }}

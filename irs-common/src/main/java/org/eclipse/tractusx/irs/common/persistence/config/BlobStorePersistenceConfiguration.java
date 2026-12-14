@@ -34,4 +34,5 @@ import lombok.Setter;
 public class BlobStorePersistenceConfiguration {
     private MinioBlobstoreConfiguration minio;
     private AzureBlobstoreConfiguration azure;
+    private AwsBlobstoreConfiguration aws;
 }

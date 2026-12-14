@@ -137,7 +137,7 @@ blobstore:
     storeType: MINIO
     minio:
       endpoint: "${MINIO_URL}" # S3 compatible API endpoint (e.g. Minio)
-      accessKey: "${MINIO_ACCESS_KEY}" # S3 access key, set MINIO_ACCESS_KEY to an empty value to use the AWS default credentials provider chain (e.g. EKS Pod Identity)
+      accessKey: "${MINIO_ACCESS_KEY}" # S3 access key
       secretKey: "${MINIO_SECRET_KEY}" # S3 secret key
     azure:
       baseUrl: ${AZURE_BLOB_STORAGE_URL}
@@ -145,6 +145,8 @@ blobstore:
       clientSecret: ${AZURE_BLOB_STORAGE_CLIENT_SECRET}
       tenantId: ${AZURE_BLOB_STORAGE_TENANT_ID}
       useConnectionString: false
+    aws: # credentials come from the AWS default credentials provider chain (e.g. EKS Pod Identity)
+      endpoint: "${AWS_S3_URL}" # S3 endpoint with region (e.g. https://s3.eu-west-1.amazonaws.com)
   jobs:
     containerName: ${BLOB_STORE_JOBS_CONTAINER:irs-jobs} # the name of the S3 bucket or Blob store container for jobs
     daysToLive: ${BLOB_STORE_JOBS_EXPIRATION:7} # number of days to keep jobs in the store, use -1 to disable cleanup

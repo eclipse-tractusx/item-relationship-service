@@ -176,12 +176,14 @@ semanticshub:
 
 blobstore:
   persistence:
+    # -- Type of the blob store: MINIO, AZURE or AWS.
     storeType: MINIO
     minio:
       endpoint: "http://{{ .Release.Name }}-minio:9000"
-      # Set accessKey and secretKey to "" to use the AWS default credentials provider chain (e.g. EKS Pod Identity)
       accessKey: minio
       secretKey:
+    # aws:  # AWS S3 with the credentials of the AWS default credentials provider chain (e.g. EKS Pod Identity); set minio.enabled to false
+    #   endpoint: "https://s3.eu-west-1.amazonaws.com"
   jobs:
     # -- Blob-store container used for jobs.
     containerName: irs-jobs

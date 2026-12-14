@@ -1,4 +1,5 @@
 /********************************************************************************
+ * Copyright (c) 2026 Volkswagen AG
  * Copyright (c) 2023,2025 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
@@ -21,6 +22,7 @@ package org.eclipse.tractusx.irs.policystore.config;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.eclipse.tractusx.irs.common.persistence.BlobPersistenceException;
+import org.eclipse.tractusx.irs.common.persistence.config.AwsBlobstoreConfiguration;
 import org.eclipse.tractusx.irs.common.persistence.config.AzureBlobstoreConfiguration;
 import org.eclipse.tractusx.irs.common.persistence.config.BlobStoreConfiguration;
 import org.eclipse.tractusx.irs.common.persistence.config.BlobStoreContainerConfiguration;
@@ -65,6 +67,39 @@ class PolicyConfigurationTest {
         assertThat(blobPersistence).isNotNull();
 
         minioContainer.stop();
+    }
+
+    @Test
+    void awsBlobStore() throws BlobPersistenceException {
+        minioContainer.start();
+        // arrange
+        System.setProperty("aws.accessKeyId", ACCESS_KEY);
+        System.setProperty("aws.secretAccessKey", SECRET_KEY);
+
+        AwsBlobstoreConfiguration awsConfig = new AwsBlobstoreConfiguration();
+        awsConfig.setEndpoint("http://" + minioContainer.getHostAddress());
+
+        BlobStorePersistenceConfiguration persistenceConfig = new BlobStorePersistenceConfiguration();
+        persistenceConfig.setAws(awsConfig);
+
+        BlobStoreContainerConfiguration containerConfig = new BlobStoreContainerConfiguration();
+        containerConfig.setContainerName("test-policy");
+
+        final var config = new BlobStoreConfiguration();
+        config.setPersistence(persistenceConfig);
+        config.setPolicies(containerConfig);
+
+        try {
+            // act
+            final var blobPersistence = new PolicyConfiguration().awsBlobStore(config);
+
+            // assert
+            assertThat(blobPersistence).isNotNull();
+        } finally {
+            System.clearProperty("aws.accessKeyId");
+            System.clearProperty("aws.secretAccessKey");
+            minioContainer.stop();
+        }
     }
 
     @Test
