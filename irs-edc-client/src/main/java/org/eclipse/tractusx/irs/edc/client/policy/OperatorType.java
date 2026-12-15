@@ -1,10 +1,9 @@
 /********************************************************************************
- * Copyright (c) 2022,2024
- *       2022: ZF Friedrichshafen AG
- *       2022: ISTOS GmbH
- *       2022,2024: Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
- *       2022,2023: BOSCH AG
- * Copyright (c) 2021,2024 Contributors to the Eclipse Foundation
+ * Copyright (c) 2022 ZF Friedrichshafen AG
+ * Copyright (c) 2022 ISTOS GmbH
+ * Copyright (c) 2022 Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
+ * Copyright (c) 2022 BOSCH AG
+ * Copyright (c) 2021 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -50,7 +49,8 @@ public enum OperatorType {
     ISPARTOF("isPartOf", "Is part of"),
     ISONEOF("isOneOf", "Is one of"),
     ISALLOF("isAllOf", "Is all of"),
-    ISNONEOF("isNoneOf", "Is none of");
+    ISNONEOF("isNoneOf", "Is none of"),
+    ISANYOF("isAnyOf", "Is any of");
 
     private final String code;
     private final String label;

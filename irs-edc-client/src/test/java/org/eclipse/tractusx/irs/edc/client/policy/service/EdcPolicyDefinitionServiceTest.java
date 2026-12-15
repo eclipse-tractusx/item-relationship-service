@@ -1,6 +1,7 @@
 /********************************************************************************
- * Copyright (c) 2022,2024 Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
- * Copyright (c) 2021,2024 Contributors to the Eclipse Foundation
+ * Copyright (c) 2022 Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
+ * Copyright (c) 2026 Volkswagen AG
+ * Copyright (c) 2021 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -32,6 +33,8 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.eclipse.tractusx.irs.edc.client.EdcConfiguration;
+import org.eclipse.tractusx.irs.edc.client.policy.Permission;
+import org.eclipse.tractusx.irs.edc.client.policy.PolicyType;
 import org.eclipse.tractusx.irs.edc.client.policy.model.EdcCreatePolicyDefinitionRequest;
 import org.eclipse.tractusx.irs.edc.client.policy.model.exception.CreateEdcPolicyDefinitionException;
 import org.eclipse.tractusx.irs.edc.client.policy.model.exception.DeleteEdcPolicyDefinitionException;
@@ -41,6 +44,8 @@ import org.json.JSONException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.skyscreamer.jsonassert.JSONAssert;
@@ -95,14 +100,16 @@ class EdcPolicyDefinitionServiceTest {
                         		"@type": "Policy",
                         		"odrl:permission": [
                         			{
-                        				"odrl:action": "use",
+                                        "odrl:action": "use",
                         				"odrl:constraint": {
                         					"@type": "AtomicConstraint",
                         					"odrl:or": [],
                         					"odrl:and": [
                         						{
                         							"@type": "Constraint",
-                        							"odrl:leftOperand": "PURPOSE",
+                                                    "odrl:leftOperand": {
+                                                        "@id": "PURPOSE"
+                                                    },
                         							"odrl:rightOperand": "ID 3.1 Trace",
                         							"odrl:operator": {
                         								"@id": "odrl:eq"
@@ -115,6 +122,40 @@ class EdcPolicyDefinitionServiceTest {
                         	}
                         }
                 """, false);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "use, USE, use",
+            "USE, USE, use",
+            "odrl:use, USE, use",
+            "ODRL:USE, USE, use",
+            "access, ACCESS, access",
+            "ACCESS, ACCESS, access",
+            "odrl:access, ACCESS, access",
+            "ODRL:ACCESS, ACCESS, access"
+    })
+    void givenPolicyActionWhenSerializedThenUseLowerCase(final String action, final PolicyType expectedType,
+            final String expectedValue) throws JsonProcessingException {
+        // given
+        final String permissionJson = "{\"odrl:action\":\"" + action + "\"}";
+
+        // when
+        final Permission permission = objectMapper.readValue(permissionJson, Permission.class);
+
+        // then
+        assertThat(permission.getAction()).isEqualTo(expectedType);
+        assertThat(permission.getAction().getValue()).isEqualTo(expectedValue);
+        assertThat(objectMapper.valueToTree(permission).path("action").asText()).isEqualTo(expectedValue);
+    }
+
+    @Test
+    void givenUnknownActionWhenDeserializedThenThrowException() {
+        // given
+        final String actionJson = "\"share\"";
+
+        // when/then
+        assertThrows(JsonProcessingException.class, () -> objectMapper.readValue(actionJson, PolicyType.class));
     }
 
     @Test
