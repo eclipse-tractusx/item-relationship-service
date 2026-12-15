@@ -1,5 +1,6 @@
 /********************************************************************************
- * Copyright (c) 2021,2025 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
+ * Copyright (c) 2026 Volkswagen AG
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -18,45 +19,28 @@
  ********************************************************************************/
 package org.eclipse.tractusx.irs.edc.client.transformer;
 
-import jakarta.json.Json;
-import jakarta.json.JsonBuilderFactory;
-import jakarta.json.JsonObject;
-import org.eclipse.edc.transform.spi.TransformerContext;
-import org.eclipse.tractusx.irs.edc.client.model.DSPVersionParamsRequest;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.jupiter.api.extension.ExtendWith;
+import jakarta.json.JsonObject;
+import org.eclipse.tractusx.irs.edc.client.model.DSPVersionParamsRequest;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for {@link JsonObjectFromDspVersionParamsRequestTransformer}.
  */
-@ExtendWith(MockitoExtension.class)
 class JsonObjectFromDspVersionParamsRequestTransformerTest {
-
-    private JsonObjectFromDspVersionParamsRequestTransformer transformer;
-
-    @Mock
-    private TransformerContext context;
-
-    @BeforeEach
-    void setUp() {
-        JsonBuilderFactory jsonFactory = Json.createBuilderFactory(null);
-        transformer = new JsonObjectFromDspVersionParamsRequestTransformer(jsonFactory);
-    }
 
     @Test
     void shouldTransformRequestToExpectedJsonLd() {
-        String bpnl = "BPNL00000003AXS1";
-        String edcUrl = "https://provider.example.com/api/v1/dsp";
-        DSPVersionParamsRequest dto = new DSPVersionParamsRequest(edcUrl, bpnl);
+        // Arrange
+        final String bpnl = "BPNL00000003AXS1";
+        final String edcUrl = "https://provider.example.com/api/v1/dsp";
+        final DSPVersionParamsRequest dto = new DSPVersionParamsRequest(edcUrl, bpnl);
 
-        JsonObject result = transformer.transform(dto, context);
+        // Act
+        final JsonObject result = JsonObjectFromDspVersionParamsRequestTransformer.transform(dto);
 
+        // Assert
         assertThat(result).isNotNull();
         assertThat(result.getJsonObject("@context")).isNotNull();
         assertThat(result.getJsonObject("@context").getString("tx"))

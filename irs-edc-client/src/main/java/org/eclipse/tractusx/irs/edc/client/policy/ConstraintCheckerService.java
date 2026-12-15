@@ -1,10 +1,10 @@
 /********************************************************************************
- * Copyright (c) 2022,2024
- *       2022: ZF Friedrichshafen AG
- *       2022: ISTOS GmbH
- *       2022,2024: Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
- *       2022,2023: BOSCH AG
- * Copyright (c) 2021,2024 Contributors to the Eclipse Foundation
+ * Copyright (c) 2022 ZF Friedrichshafen AG
+ * Copyright (c) 2022 ISTOS GmbH
+ * Copyright (c) 2022 Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
+ * Copyright (c) 2022 BOSCH AG
+ * Copyright (c) 2026 Volkswagen AG
+ * Copyright (c) 2021 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -23,8 +23,8 @@
  ********************************************************************************/
 package org.eclipse.tractusx.irs.edc.client.policy;
 
-import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.ListUtils;
 import org.eclipse.edc.policy.model.AndConstraint;
@@ -41,6 +41,22 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 public class ConstraintCheckerService {
+
+    // The EDC policy model has no equivalent for isOneOf.
+    private static final Map<OperatorType, Operator> EDC_OPERATOR_MAPPING = Map.ofEntries(
+            Map.entry(OperatorType.EQ, Operator.EQ),
+            Map.entry(OperatorType.NEQ, Operator.NEQ),
+            Map.entry(OperatorType.LT, Operator.LT),
+            Map.entry(OperatorType.GT, Operator.GT),
+            Map.entry(OperatorType.IN, Operator.IN),
+            Map.entry(OperatorType.ISPARTOF, Operator.IN),
+            Map.entry(OperatorType.LTEQ, Operator.LEQ),
+            Map.entry(OperatorType.GTEQ, Operator.GEQ),
+            Map.entry(OperatorType.ISA, Operator.IS_A),
+            Map.entry(OperatorType.HASPART, Operator.HAS_PART),
+            Map.entry(OperatorType.ISALLOF, Operator.IS_ALL_OF),
+            Map.entry(OperatorType.ISNONEOF, Operator.IS_NONE_OF),
+            Map.entry(OperatorType.ISANYOF, Operator.IS_ANY_OF));
 
     public boolean hasAllConstraint(final Policy acceptedPolicy, final List<Constraint> constraints) {
         final List<Constraints> acceptedConstraintsList = acceptedPolicy.getPermissions()
@@ -98,20 +114,17 @@ public class ConstraintCheckerService {
 
     private boolean isSameAs(final AtomicConstraint atomicConstraint,
             final org.eclipse.tractusx.irs.edc.client.policy.Constraint acceptedConstraint) {
+        final OperatorType operatorType = acceptedConstraint.getOperator().getOperatorType();
+        final Operator expectedOperator = EDC_OPERATOR_MAPPING.get(operatorType);
+        if (expectedOperator == null) {
+            return false;
+        }
         return AtomicConstraintValidator.builder()
                                         .atomicConstraint(atomicConstraint)
                                         .leftExpressionValue(acceptedConstraint.getLeftOperand())
                                         .rightExpressionValue(acceptedConstraint.getRightOperand())
-                                        .expectedOperator(toOperator(
-                                                acceptedConstraint.getOperator().getOperatorType()))
+                                        .expectedOperator(expectedOperator)
                                         .build()
                                         .isValid();
-    }
-
-    private Operator toOperator(OperatorType operatorType) {
-        return Arrays.stream(Operator.values())
-                .filter(operator -> operator.getOdrlRepresentation().endsWith(operatorType.getCode()))
-                .findAny()
-                .orElseThrow(() -> new IllegalArgumentException("Operator " + operatorType.getCode() + "is not supported"));
     }
 }

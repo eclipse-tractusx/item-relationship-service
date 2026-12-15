@@ -1,10 +1,10 @@
 /********************************************************************************
- * Copyright (c) 2022,2024
- *       2022: ZF Friedrichshafen AG
- *       2022: ISTOS GmbH
- *       2022,2024: Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
- *       2022,2023: BOSCH AG
- * Copyright (c) 2021,2024 Contributors to the Eclipse Foundation
+ * Copyright (c) 2022 ZF Friedrichshafen AG
+ * Copyright (c) 2022 ISTOS GmbH
+ * Copyright (c) 2022 Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
+ * Copyright (c) 2022 BOSCH AG
+ * Copyright (c) 2026 Volkswagen AG
+ * Copyright (c) 2021 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -27,7 +27,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -46,12 +45,12 @@ import org.eclipse.tractusx.irs.edc.client.model.Response;
 import org.eclipse.tractusx.irs.edc.client.model.TransferProcessRequest;
 import org.eclipse.tractusx.irs.edc.client.model.TransferProcessResponse;
 import org.eclipse.tractusx.irs.edc.client.transformer.EdcTransformer;
+import org.eclipse.tractusx.irs.edc.client.transformer.JsonObjectFromDspVersionParamsRequestTransformer;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -74,8 +73,8 @@ public class EdcControlPlaneClient {
     private final AsyncPollingService pollingService;
     private final EdcConfiguration config;
     private final EdcTransformer edcTransformer;
-    
-    private Map<String, DSPVersionParamsCacheEntry> dspVersionParamsCache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, DSPVersionParamsCacheEntry> dspVersionParamsCache =
+            new ConcurrentHashMap<>();
 
     public EdcControlPlaneClient(@Qualifier("edcClientRestTemplate") final RestTemplate edcRestTemplate,
             final AsyncPollingService pollingService, final EdcConfiguration config,
@@ -86,7 +85,7 @@ public class EdcControlPlaneClient {
         this.edcTransformer = edcTransformer;
     }
 
-    private static String getResponseBody(final ResponseEntity<String> response) {
+    private static String getResponseBody(final HttpEntity<String> response) {
         String responseBody = "";
         if (response.hasBody() && response.getBody() != null) {
             responseBody = response.getBody();
@@ -109,7 +108,7 @@ public class EdcControlPlaneClient {
         final CatalogRequest updatedCatalogRequest = updateCatalogRequest(requestBody);
         final String requestJson = edcTransformer.transformCatalogRequestToJson(updatedCatalogRequest).toString();
         log.info("Requesting catalog with payload: {}", requestJson);
-        final ResponseEntity<String> response = edcRestTemplate.exchange(url, HttpMethod.POST,
+        final HttpEntity<String> response = edcRestTemplate.exchange(url, HttpMethod.POST,
                 new HttpEntity<>(requestJson, headers()), String.class);
         final String catalog = getResponseBody(response);
         return edcTransformer.transformCatalog(catalog, StandardCharsets.UTF_8);
@@ -224,7 +223,7 @@ public class EdcControlPlaneClient {
 
         final TransferProcessRequest updatedRequest = updateTransferProcessRequest(request);
         final String jsonObject = edcTransformer.transformTransferProcessRequestToJson(updatedRequest).toString();
-        
+
         return edcRestTemplate.exchange(url, HttpMethod.POST, new HttpEntity<>(jsonObject, headers()), Response.class)
                               .getBody();
     }
@@ -359,13 +358,13 @@ public class EdcControlPlaneClient {
         final String url = managementUrl + getControlplaneEndpoint().getDspVersionParams();
 
         final DSPVersionParamsRequest request = new DSPVersionParamsRequest(providerEdcUrl, providerBpnl);
-        final String requestBody = edcTransformer.transformDspVersionParamsRequestToJson(request).toString();
+        final String requestBody = JsonObjectFromDspVersionParamsRequestTransformer.transform(request).toString();
 
         final DSPVersionParamsResponse response = edcRestTemplate.exchange(url, HttpMethod.POST, new HttpEntity<>(requestBody, headers()), DSPVersionParamsResponse.class)
                               .getBody();
-        
+
         dspVersionParamsCache.put(providerBpnl, new DSPVersionParamsCacheEntry(response, Instant.now()));
-        
+
         return response;
     }
 

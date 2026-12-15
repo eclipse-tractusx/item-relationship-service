@@ -1,10 +1,10 @@
 /********************************************************************************
- * Copyright (c) 2022,2024
- *       2022: ZF Friedrichshafen AG
- *       2022: ISTOS GmbH
- *       2022,2024: Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
- *       2022,2023: BOSCH AG
- * Copyright (c) 2021,2024 Contributors to the Eclipse Foundation
+ * Copyright (c) 2022 ZF Friedrichshafen AG
+ * Copyright (c) 2022 ISTOS GmbH
+ * Copyright (c) 2022 Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
+ * Copyright (c) 2022 BOSCH AG
+ * Copyright (c) 2026 Volkswagen AG
+ * Copyright (c) 2021 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -32,6 +32,7 @@ import java.util.List;
 
 import org.eclipse.edc.policy.model.AndConstraint;
 import org.eclipse.edc.policy.model.AtomicConstraint;
+import org.eclipse.edc.policy.model.LiteralExpression;
 import org.eclipse.edc.policy.model.OrConstraint;
 import org.eclipse.tractusx.irs.edc.client.testutil.CamelCaseToSpacesDisplayNameGenerator;
 import org.eclipse.tractusx.irs.edc.client.testutil.TestConstants;
@@ -39,6 +40,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 @DisplayNameGeneration(CamelCaseToSpacesDisplayNameGenerator.class)
 class ConstraintCheckerServiceTest {
@@ -55,6 +58,41 @@ class ConstraintCheckerServiceTest {
         final boolean result = cut.hasAllConstraint(acceptedPolicy, List.of(simpleAtomicConstraint));
 
         assertThat(result).isTrue();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "eq, EQ, true",
+            "neq, NEQ, true",
+            "lt, LT, true",
+            "gt, GT, true",
+            "in, IN, true",
+            "isPartOf, IN, true",
+            "lteq, LEQ, true",
+            "gteq, GEQ, true",
+            "isA, IS_A, true",
+            "hasPart, HAS_PART, true",
+            "isAllOf, IS_ALL_OF, true",
+            "isNoneOf, IS_NONE_OF, true",
+            "isAnyOf, IS_ANY_OF, true",
+            "isOneOf, IS_ANY_OF, false",
+            "eq, NEQ, false"
+    })
+    void shouldMapOperatorTypes(final String operatorCode, final org.eclipse.edc.policy.model.Operator edcOperator,
+            final boolean expectedMatch) {
+        final Operator operator = new Operator(OperatorType.fromValue(operatorCode));
+        final Constraint constraint = new Constraint(TestConstants.PURPOSE, operator, TestConstants.ID_3_1_TRACE);
+        final Policy acceptedPolicy = createPolicyWithConstraint(
+                new Constraints(List.of(constraint), new ArrayList<>()));
+        final AtomicConstraint atomicConstraint = AtomicConstraint.Builder.newInstance()
+                .leftExpression(new LiteralExpression(TestConstants.PURPOSE))
+                .rightExpression(new LiteralExpression(TestConstants.ID_3_1_TRACE))
+                .operator(edcOperator)
+                .build();
+
+        final boolean result = cut.hasAllConstraint(acceptedPolicy, List.of(atomicConstraint));
+
+        assertThat(result).isEqualTo(expectedMatch);
     }
 
     @Test

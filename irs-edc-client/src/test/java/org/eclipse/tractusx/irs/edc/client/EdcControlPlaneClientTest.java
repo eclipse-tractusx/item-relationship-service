@@ -1,10 +1,10 @@
 /********************************************************************************
- * Copyright (c) 2022,2024
- *       2022: ZF Friedrichshafen AG
- *       2022: ISTOS GmbH
- *       2022,2024: Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
- *       2022,2023: BOSCH AG
- * Copyright (c) 2021,2024 Contributors to the Eclipse Foundation
+ * Copyright (c) 2022 ZF Friedrichshafen AG
+ * Copyright (c) 2022 ISTOS GmbH
+ * Copyright (c) 2022 Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
+ * Copyright (c) 2022 BOSCH AG
+ * Copyright (c) 2026 Volkswagen AG
+ * Copyright (c) 2021 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -47,7 +47,6 @@ import jakarta.json.JsonObject;
 import org.assertj.core.api.Assertions;
 import org.eclipse.edc.catalog.spi.Catalog;
 import org.eclipse.edc.catalog.spi.CatalogRequest;
-import org.eclipse.tractusx.irs.edc.client.model.DSPVersionParamsRequest;
 import org.eclipse.tractusx.irs.edc.client.model.DSPVersionParamsResponse;
 import org.eclipse.tractusx.irs.edc.client.model.NegotiationRequest;
 import org.eclipse.tractusx.irs.edc.client.model.NegotiationResponse;
@@ -256,7 +255,6 @@ class EdcControlPlaneClientTest {
 
         doReturn(emptyJsonObject).when(edcTransformer).transformCatalogRequestToJson(entityCaptor.capture());
         doReturn(catalog).when(edcTransformer).transformCatalog(anyString(), eq(StandardCharsets.UTF_8));
-        doReturn(emptyJsonObject).when(edcTransformer).transformDspVersionParamsRequestToJson(any(DSPVersionParamsRequest.class));
         when(restTemplate.exchange(eq(PROVIDER_URL + "null"), eq(HttpMethod.POST), any(HttpEntity.class),
                 eq(String.class))).thenReturn(ResponseEntity.of(Optional.of(catalogString)));
         when(restTemplate.exchange(eq(PROVIDER_URL + "/v4alpha/connectordiscovery/dspversionparams"), eq(HttpMethod.POST), any(HttpEntity.class),
@@ -284,7 +282,6 @@ class EdcControlPlaneClientTest {
         // Capture the Catalog request
         ArgumentCaptor<NegotiationRequest> requestCaptor = ArgumentCaptor.forClass(NegotiationRequest.class);
 
-        doReturn(JsonObject.EMPTY_JSON_OBJECT).when(edcTransformer).transformDspVersionParamsRequestToJson(any(DSPVersionParamsRequest.class));
         when(restTemplate.exchange(anyString(), eq(HttpMethod.POST), any(), eq(Response.class))).thenReturn(
                 ResponseEntity.of(Optional.of(negotiationId)));
         when(restTemplate.exchange(eq(PROVIDER_URL + "/v4alpha/connectordiscovery/dspversionparams"), eq(HttpMethod.POST), any(HttpEntity.class),
@@ -322,7 +319,6 @@ class EdcControlPlaneClientTest {
         // Capture the Catalog request
         ArgumentCaptor<TransferProcessRequest> requestCaptor = ArgumentCaptor.forClass(TransferProcessRequest.class);
 
-        doReturn(JsonObject.EMPTY_JSON_OBJECT).when(edcTransformer).transformDspVersionParamsRequestToJson(any(DSPVersionParamsRequest.class));
         when(restTemplate.exchange(eq(PROVIDER_URL + "null"), eq(HttpMethod.POST), any(), eq(Response.class))).thenReturn(
                 ResponseEntity.of(Optional.of(processId)));
         when(restTemplate.exchange(eq(PROVIDER_URL + "/v4alpha/connectordiscovery/dspversionparams"), eq(HttpMethod.POST), any(HttpEntity.class),

@@ -1,10 +1,10 @@
 /********************************************************************************
- * Copyright (c) 2022,2024
- *       2022: ZF Friedrichshafen AG
- *       2022: ISTOS GmbH
- *       2022,2024: Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
- *       2022,2023: BOSCH AG
- * Copyright (c) 2021,2024 Contributors to the Eclipse Foundation
+ * Copyright (c) 2022 ZF Friedrichshafen AG
+ * Copyright (c) 2022 ISTOS GmbH
+ * Copyright (c) 2022 Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
+ * Copyright (c) 2022 BOSCH AG
+ * Copyright (c) 2026 Volkswagen AG
+ * Copyright (c) 2021 Contributors to the Eclipse Foundation
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information regarding copyright ownership.
@@ -69,10 +69,10 @@ import org.eclipse.edc.spi.types.domain.asset.Asset;
 import org.eclipse.edc.transform.spi.TransformerContext;
 import org.eclipse.edc.transform.spi.TypeTransformerRegistry;
 import org.eclipse.tractusx.irs.edc.client.model.ContractOfferDescription;
-import org.eclipse.tractusx.irs.edc.client.model.DSPVersionParamsRequest;
 import org.eclipse.tractusx.irs.edc.client.model.NegotiationRequest;
 import org.eclipse.tractusx.irs.edc.client.model.TransferProcessRequest;
 import org.eclipse.tractusx.irs.edc.client.model.edr.DataAddress;
+import org.eclipse.tractusx.irs.edc.client.policy.Policy;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -94,7 +94,6 @@ public class EdcTransformer {
     private final TransformerContext transformerContext;
     private final JsonObjectFromAssetTransformer jsonObjectFromAssetTransformer;
     private final JsonObjectToIrsPolicyTransformer jsonObjectToIrsPolicyTransformer;
-    private final JsonObjectFromDspVersionParamsRequestTransformer jsonObjectFromDspVersionParamsRequestTransformer;
 
     public EdcTransformer(@Qualifier(JSON_LD_OBJECT_MAPPER) final ObjectMapper objectMapper,
             final TitaniumJsonLd titaniumJsonLd, final TypeTransformerRegistry typeTransformerRegistry) {
@@ -116,7 +115,6 @@ public class EdcTransformer {
         jsonObjectFromQuerySpecTransformer = new JsonObjectFromQuerySpecTransformer(jsonBuilderFactory);
         jsonObjectFromCatalogRequestTransformer = new JsonObjectFromCatalogRequestTransformer(jsonBuilderFactory);
         jsonObjectFromAssetTransformer = new JsonObjectFromAssetTransformer(jsonBuilderFactory, objectMapper);
-        jsonObjectFromDspVersionParamsRequestTransformer = new JsonObjectFromDspVersionParamsRequestTransformer(jsonBuilderFactory);
 
         // JSON to Object
         typeTransformerRegistry.register(jsonObjectToCatalogTransformer);
@@ -156,9 +154,7 @@ public class EdcTransformer {
         typeTransformerRegistry.register(new JsonObjectFromDataServiceTransformer(jsonBuilderFactory));
         typeTransformerRegistry.register(new JsonObjectFromCriterionTransformer(jsonBuilderFactory, objectMapper));
         typeTransformerRegistry.register(new JsonObjectFromDataAddressTransformer(jsonBuilderFactory));
-        typeTransformerRegistry.register(jsonObjectFromDspVersionParamsRequestTransformer);
         typeTransformerRegistry.register(new JsonObjectFromCallbackAddressTransformer(jsonBuilderFactory));
-
     }
 
     public Catalog transformCatalog(final String jsonString, final Charset charset) {
@@ -207,7 +203,7 @@ public class EdcTransformer {
         return titaniumJsonLd.compact(transform).asOptional().orElseThrow();
     }
 
-    public org.eclipse.tractusx.irs.edc.client.policy.@Nullable Policy transformToIrsPolicy(final JsonObject body) {
+    public @Nullable Policy transformToIrsPolicy(final JsonObject body) {
         return jsonObjectToIrsPolicyTransformer.transform(body, transformerContext);
     }
 
@@ -220,9 +216,5 @@ public class EdcTransformer {
         final Result<JsonObject> expand;
         expand = expandJsonLd(jsonString, charset);
         return jsonObjectToDataAddressTransformer.transform(expand.getContent(), transformerContext);
-    }
-
-    public JsonObject transformDspVersionParamsRequestToJson(final DSPVersionParamsRequest request) {
-        return jsonObjectFromDspVersionParamsRequestTransformer.transform(request, transformerContext);
     }
 }
