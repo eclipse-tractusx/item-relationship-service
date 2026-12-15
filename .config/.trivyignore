@@ -24,3 +24,15 @@ CVE-2026-118370
 # Font file parsing. In the image only mkfontscale uses libfontenc; the IRS neither runs it nor reads font files.
 # Re-review with the next update of the pinned base image (Alpine 3.24.4 ships the fixed version).
 CVE-2026-109908
+
+# openssl 3.5.9-r0 (libcrypto3, libssl3) from the pinned eclipse-temurin:25-jre-alpine base image, fixed in
+# 3.5.9-r2 and 3.5.10-r0; the latest base image still ships 3.5.9-r1. Denial of service in QUIC handling.
+# The IRS uses the TLS stack of the JDK, not OpenSSL, and does not use QUIC.
+# Re-review with the next update of the pinned base image.
+CVE-2026-107494
+CVE-2026-124709
+
+# busybox 1.37.0-r31 from the pinned eclipse-temurin:25-jre-alpine base image, fixed in 1.37.0-r32; the latest
+# base image still ships 1.37.0-r31. Information disclosure in the busybox HTTP daemon, which the IRS does not run.
+# Re-review with the next update of the pinned base image.
+CVE-2026-140044

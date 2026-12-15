@@ -22,6 +22,7 @@ import org.eclipse.tractusx.irs.common.persistence.AzureBlobPersistence;
 import org.eclipse.tractusx.irs.common.persistence.BlobPersistence;
 import org.eclipse.tractusx.irs.common.persistence.BlobPersistenceException;
 import org.eclipse.tractusx.irs.common.persistence.MinioBlobPersistence;
+import org.eclipse.tractusx.irs.common.persistence.config.AwsBlobstoreConfiguration;
 import org.eclipse.tractusx.irs.common.persistence.config.AzureBlobstoreConfiguration;
 import org.eclipse.tractusx.irs.common.persistence.config.BlobStoreConfiguration;
 import org.eclipse.tractusx.irs.common.persistence.config.BlobStoreContainerConfiguration;
@@ -52,6 +53,21 @@ public class RecursiveChainOpeningGrantConfiguration {
         }
 
         return new MinioBlobPersistence(minioConfig.getEndpoint(), minioConfig.getAccessKey(), minioConfig.getSecretKey(),
+                chainOpeningGrantConfig.getContainerName(), chainOpeningGrantConfig.getDaysToLive());
+    }
+
+    @Profile("!test")
+    @Bean(CHAIN_OPENING_GRANT_BLOB_PERSISTENCE)
+    @ConditionalOnProperty(name = "blobstore.persistence.storeType", havingValue = "AWS")
+    public BlobPersistence awsBlobStore(final BlobStoreConfiguration config) throws BlobPersistenceException {
+        final AwsBlobstoreConfiguration awsConfig = config.getPersistence().getAws();
+        final BlobStoreContainerConfiguration chainOpeningGrantConfig = config.getChainOpeningGrants();
+
+        if (awsConfig == null || chainOpeningGrantConfig == null) {
+            throw new IllegalArgumentException("Missing chain opening grant blob storage configuration");
+        }
+
+        return MinioBlobPersistence.withAwsDefaultCredentials(awsConfig.getEndpoint(),
                 chainOpeningGrantConfig.getContainerName(), chainOpeningGrantConfig.getDaysToLive());
     }
 

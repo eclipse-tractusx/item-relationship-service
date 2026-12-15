@@ -81,6 +81,10 @@ data:
           tenantId: {{ .Values.blobstore.persistence.azure.tenantId | quote }}
           useConnectionString: false
         {{- end }}
+        {{- if .Values.blobstore.persistence.aws }}
+        aws:
+          endpoint: {{ tpl .Values.blobstore.persistence.aws.endpoint . | quote }}
+        {{- end }}
       jobs:
         containerName: {{ ((.Values.blobstore).jobs).containerName | default "irs-jobs" | quote }}
         daysToLive: {{ ((.Values.blobstore).jobs).daysToLive | default 7 | quote }}

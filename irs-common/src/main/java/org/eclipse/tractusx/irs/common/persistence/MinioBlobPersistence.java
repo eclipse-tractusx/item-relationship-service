@@ -46,6 +46,8 @@ import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import io.minio.Result;
 import io.minio.SetBucketLifecycleArgs;
+import io.minio.credentials.Credentials;
+import io.minio.credentials.Provider;
 import io.minio.errors.ErrorResponseException;
 import io.minio.errors.InsufficientDataException;
 import io.minio.errors.InternalException;
@@ -61,6 +63,10 @@ import io.minio.messages.RuleFilter;
 import io.minio.messages.Status;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
+import software.amazon.awssdk.auth.credentials.AwsCredentials;
+import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
+import software.amazon.awssdk.auth.credentials.AwsSessionCredentials;
+import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 
 /**
  * BlobPersistence implementation using the min.io library
@@ -97,6 +103,21 @@ public class MinioBlobPersistence implements BlobPersistence {
         }
     }
 
+    /**
+     * Creates a persistence for AWS S3 with the credentials of the AWS default credentials provider chain,
+     * e.g. EKS Pod Identity.
+     *
+     * @param endpoint   the S3 endpoint
+     * @param bucketName the bucket, created if it does not exist
+     * @param daysToLive the number of days to keep objects in a newly created bucket, -1 to keep them
+     * @return the persistence
+     * @throws BlobPersistenceException if the bucket cannot be checked or created
+     */
+    public static MinioBlobPersistence withAwsDefaultCredentials(final String endpoint, final String bucketName,
+            final int daysToLive) throws BlobPersistenceException {
+        return new MinioBlobPersistence(bucketName, createAwsClient(endpoint), daysToLive);
+    }
+
     public final void createBucketIfNotExists(final String bucketName)
             throws ErrorResponseException, InsufficientDataException, InternalException, InvalidKeyException,
             InvalidResponseException, IOException, NoSuchAlgorithmException, ServerException, XmlParserException {
@@ -120,6 +141,27 @@ public class MinioBlobPersistence implements BlobPersistence {
     private static MinioClient createClient(final String endpoint, final String accessKey, final String secretKey) {
         log.info("Building Minio client with url '{}'", endpoint);
         return MinioClient.builder().endpoint(endpoint).credentials(accessKey, secretKey).build();
+    }
+
+    @NotNull
+    private static MinioClient createAwsClient(final String endpoint) {
+        log.info("Building S3 client with url '{}' and the AWS default credentials provider chain", endpoint);
+        return MinioClient.builder().endpoint(endpoint).credentialsProvider(awsDefaultCredentials()).build();
+    }
+
+    /**
+     * The chain caches and refreshes the credentials, and min.io fetches them for every request, so no expiration
+     * is passed on.
+     */
+    private static Provider awsDefaultCredentials() {
+        final AwsCredentialsProvider awsCredentialsProvider = DefaultCredentialsProvider.builder().build();
+        return () -> {
+            final AwsCredentials credentials = awsCredentialsProvider.resolveCredentials();
+            final String sessionToken = credentials instanceof AwsSessionCredentials session
+                    ? session.sessionToken()
+                    : null;
+            return new Credentials(credentials.accessKeyId(), credentials.secretAccessKey(), sessionToken, null);
+        };
     }
 
     private void setExpirationLifecycle(final String bucketName)

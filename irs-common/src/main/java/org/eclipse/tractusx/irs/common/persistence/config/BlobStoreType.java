@@ -28,5 +28,6 @@ package org.eclipse.tractusx.irs.common.persistence.config;
  */
 public enum BlobStoreType {
     MINIO,
-    AZURE
+    AZURE,
+    AWS
 }
