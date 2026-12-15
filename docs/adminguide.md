@@ -211,6 +211,8 @@ blobstore:
       clientSecret: ${AZURE_BLOB_STORAGE_CLIENT_SECRET}
       tenantId: ${AZURE_BLOB_STORAGE_TENANT_ID}
       useConnectionString: false
+    aws: # credentials come from the AWS default credentials provider chain (e.g. EKS Pod Identity)
+      endpoint: "${AWS_S3_URL}" # S3 endpoint with region (e.g. https://s3.eu-west-1.amazonaws.com)
   jobs:
     containerName: ${BLOB_STORE_JOBS_CONTAINER:irs-jobs} # the name of the S3 bucket or Blob store container for jobs
     daysToLive: ${BLOB_STORE_JOBS_EXPIRATION:7} # number of days to keep jobs in the store, use -1 to disable cleanup
@@ -422,11 +424,14 @@ semanticshub:
 
 blobstore:
   persistence:
+    # -- Type of the blob store: MINIO, AZURE or AWS.
     storeType: MINIO
     minio:
       endpoint: "http://{{ .Release.Name }}-minio:9000"
       accessKey: minio
       secretKey:
+    # aws:  # AWS S3 with the credentials of the AWS default credentials provider chain (e.g. EKS Pod Identity); set minio.enabled to false
+    #   endpoint: "https://s3.eu-west-1.amazonaws.com"
   jobs:
     # -- Blob-store container used for jobs.
     containerName: irs-jobs
@@ -689,7 +694,7 @@ Storage details can be configured in `application.yml` file with below fields:
 ```yaml
 blobstore:
   persistence:
-    storeType: MINIO # MINIO or AZURE
+    storeType: MINIO # MINIO, AZURE or AWS
     minio:
       endpoint: "${MINIO_URL}" # S3 compatible API endpoint (e.g. Minio)
       accessKey: "${MINIO_ACCESS_KEY}" # S3 access key
@@ -700,6 +705,8 @@ blobstore:
       clientSecret: ${AZURE_BLOB_STORAGE_CLIENT_SECRET}
       tenantId: ${AZURE_BLOB_STORAGE_TENANT_ID}
       useConnectionString: false
+    aws: # credentials come from the AWS default credentials provider chain (e.g. EKS Pod Identity)
+      endpoint: "${AWS_S3_URL}" # S3 endpoint with region (e.g. https://s3.eu-west-1.amazonaws.com)
   policies:
     containerName: ${BLOB_STORE_POLICY_CONTAINER:irs-policy-bucket}  # the name of the S3 bucket or Blob store container for policies
     daysToLive: ${BLOB_STORE_POLICY_EXPIRATION:-1} # number of days to keep policies in the store, use -1 to disable cleanup

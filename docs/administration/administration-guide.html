@@ -959,6 +959,8 @@ You can define the URLs as well as most of the secrets yourself.</p>
       <span class="na">clientSecret</span><span class="pi">:</span> <span class="s">${AZURE_BLOB_STORAGE_CLIENT_SECRET}</span>
       <span class="na">tenantId</span><span class="pi">:</span> <span class="s">${AZURE_BLOB_STORAGE_TENANT_ID}</span>
       <span class="na">useConnectionString</span><span class="pi">:</span> <span class="no">false</span>
+    <span class="na">aws</span><span class="pi">:</span> <span class="c1"># credentials come from the AWS default credentials provider chain (e.g. EKS Pod Identity)</span>
+      <span class="na">endpoint</span><span class="pi">:</span> <span class="s2">"</span><span class="s">${AWS_S3_URL}"</span> <span class="c1"># S3 endpoint with region (e.g. https://s3.eu-west-1.amazonaws.com)</span>
   <span class="na">jobs</span><span class="pi">:</span>
     <span class="na">containerName</span><span class="pi">:</span> <span class="s">${BLOB_STORE_JOBS_CONTAINER:irs-jobs}</span> <span class="c1"># the name of the S3 bucket or Blob store container for jobs</span>
     <span class="na">daysToLive</span><span class="pi">:</span> <span class="s">${BLOB_STORE_JOBS_EXPIRATION:7}</span> <span class="c1"># number of days to keep jobs in the store, use -1 to disable cleanup</span>
@@ -1172,11 +1174,14 @@ You can define the URLs as well as most of the secrets yourself.</p>
 
 <span class="na">blobstore</span><span class="pi">:</span>
   <span class="na">persistence</span><span class="pi">:</span>
+    <span class="c1"># -- Type of the blob store: MINIO, AZURE or AWS.</span>
     <span class="na">storeType</span><span class="pi">:</span> <span class="s">MINIO</span>
     <span class="na">minio</span><span class="pi">:</span>
       <span class="na">endpoint</span><span class="pi">:</span> <span class="s2">"</span><span class="s">http://{{</span><span class="nv"> </span><span class="s">.Release.Name</span><span class="nv"> </span><span class="s">}}-minio:9000"</span>
       <span class="na">accessKey</span><span class="pi">:</span> <span class="s">minio</span>
       <span class="na">secretKey</span><span class="pi">:</span>
+    <span class="c1"># aws:  # AWS S3 with the credentials of the AWS default credentials provider chain (e.g. EKS Pod Identity); set minio.enabled to false</span>
+    <span class="c1">#   endpoint: "https://s3.eu-west-1.amazonaws.com"</span>
   <span class="na">jobs</span><span class="pi">:</span>
     <span class="c1"># -- Blob-store container used for jobs.</span>
     <span class="na">containerName</span><span class="pi">:</span> <span class="s">irs-jobs</span>
@@ -1486,7 +1491,7 @@ Storage details can be configured in <code>application.yml</code> file with belo
 <div class="content">
 <pre class="rouge highlight"><code data-lang="yaml"><span class="na">blobstore</span><span class="pi">:</span>
   <span class="na">persistence</span><span class="pi">:</span>
-    <span class="na">storeType</span><span class="pi">:</span> <span class="s">MINIO</span> <span class="c1"># MINIO or AZURE</span>
+    <span class="na">storeType</span><span class="pi">:</span> <span class="s">MINIO</span> <span class="c1"># MINIO, AZURE or AWS</span>
     <span class="na">minio</span><span class="pi">:</span>
       <span class="na">endpoint</span><span class="pi">:</span> <span class="s2">"</span><span class="s">${MINIO_URL}"</span> <span class="c1"># S3 compatible API endpoint (e.g. Minio)</span>
       <span class="na">accessKey</span><span class="pi">:</span> <span class="s2">"</span><span class="s">${MINIO_ACCESS_KEY}"</span> <span class="c1"># S3 access key</span>
@@ -1497,6 +1502,8 @@ Storage details can be configured in <code>application.yml</code> file with belo
       <span class="na">clientSecret</span><span class="pi">:</span> <span class="s">${AZURE_BLOB_STORAGE_CLIENT_SECRET}</span>
       <span class="na">tenantId</span><span class="pi">:</span> <span class="s">${AZURE_BLOB_STORAGE_TENANT_ID}</span>
       <span class="na">useConnectionString</span><span class="pi">:</span> <span class="no">false</span>
+    <span class="na">aws</span><span class="pi">:</span> <span class="c1"># credentials come from the AWS default credentials provider chain (e.g. EKS Pod Identity)</span>
+      <span class="na">endpoint</span><span class="pi">:</span> <span class="s2">"</span><span class="s">${AWS_S3_URL}"</span> <span class="c1"># S3 endpoint with region (e.g. https://s3.eu-west-1.amazonaws.com)</span>
   <span class="na">policies</span><span class="pi">:</span>
     <span class="na">containerName</span><span class="pi">:</span> <span class="s">${BLOB_STORE_POLICY_CONTAINER:irs-policy-bucket}</span>  <span class="c1"># the name of the S3 bucket or Blob store container for policies</span>
     <span class="na">daysToLive</span><span class="pi">:</span> <span class="s">${BLOB_STORE_POLICY_EXPIRATION:-1}</span> <span class="c1"># number of days to keep policies in the store, use -1 to disable cleanup</span></code></pre>
@@ -2918,7 +2925,7 @@ It can also happen if the persistent volume claim is deleted / recreated.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-27 13:36:46 UTC
+Last updated 2026-12-15 06:28:31 UTC
 </div>
 </div>
 </body>

@@ -809,6 +809,8 @@ pre.rouge {
       <span class="na">clientSecret</span><span class="pi">:</span> <span class="s">${AZURE_BLOB_STORAGE_CLIENT_SECRET}</span>
       <span class="na">tenantId</span><span class="pi">:</span> <span class="s">${AZURE_BLOB_STORAGE_TENANT_ID}</span>
       <span class="na">useConnectionString</span><span class="pi">:</span> <span class="no">false</span>
+    <span class="na">aws</span><span class="pi">:</span> <span class="c1"># credentials come from the AWS default credentials provider chain (e.g. EKS Pod Identity)</span>
+      <span class="na">endpoint</span><span class="pi">:</span> <span class="s2">"</span><span class="s">${AWS_S3_URL}"</span> <span class="c1"># S3 endpoint with region (e.g. https://s3.eu-west-1.amazonaws.com)</span>
   <span class="na">jobs</span><span class="pi">:</span>
     <span class="na">containerName</span><span class="pi">:</span> <span class="s">${BLOB_STORE_JOBS_CONTAINER:irs-jobs}</span> <span class="c1"># the name of the S3 bucket or Blob store container for jobs</span>
     <span class="na">daysToLive</span><span class="pi">:</span> <span class="s">${BLOB_STORE_JOBS_EXPIRATION:7}</span> <span class="c1"># number of days to keep jobs in the store, use -1 to disable cleanup</span>
@@ -945,7 +947,7 @@ pre.rouge {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-27 13:36:46 UTC
+Last updated 2026-12-15 06:28:31 UTC
 </div>
 </div>
 </body>
